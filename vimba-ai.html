@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vimba AI — Escrow Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-50: #E6F1FB;
+    --blue-100: #B5D4F4;
+    --blue-200: #85B7EB;
+    --blue-400: #378ADD;
+    --blue-600: #185FA5;
+    --blue-800: #0C447C;
+    --blue-900: #042C53;
+    --teal-50: #E1F5EE;
+    --teal-400: #1D9E75;
+    --teal-600: #0F6E56;
+    --teal-800: #085041;
+    --green-50: #EAF3DE;
+    --green-400: #639922;
+    --green-600: #3B6D11;
+    --amber-50: #FAEEDA;
+    --amber-400: #BA7517;
+    --red-50: #FCEBEB;
+    --red-400: #E24B4A;
+    --red-600: #A32D2D;
+    --gray-50: #F1EFE8;
+    --gray-100: #D3D1C7;
+    --gray-200: #B4B2A9;
+    --gray-400: #888780;
+    --gray-600: #5F5E5A;
+    --gray-800: #444441;
+    --white: #ffffff;
+    --font: 'Plus+Jakarta+Sans', 'Plus Jakarta Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #F0F4FA;
+    color: #1a2332;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--blue-900);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(4,44,83,0.25);
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--blue-400);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .nav-links {
+    display: flex;
+    gap: 0;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--blue-100);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-links a.active { background: var(--blue-600); color: #fff; }
+  .nav-cta {
+    background: var(--blue-400);
+    color: #fff !important;
+    padding: 0.45rem 1.25rem !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+  }
+  .nav-cta:hover { background: var(--blue-200) !important; color: var(--blue-900) !important; }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, var(--blue-900) 0%, var(--blue-800) 50%, var(--blue-600) 100%);
+    color: #fff;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(55,138,221,0.15);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: rgba(55,138,221,0.1);
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 0.35rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    color: var(--blue-100);
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .hero h1 span { color: var(--blue-200); }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--blue-100);
+    max-width: 600px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+    position: relative;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .btn-primary {
+    background: var(--white);
+    color: var(--blue-900);
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+  .btn-secondary {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.4);
+    padding: 0.85rem 2rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-family: inherit;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--blue-800);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; color: #fff; }
+  .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--blue-200); }
+  .stat-label { font-size: 0.75rem; color: var(--blue-100); margin-top: 2px; }
+
+  /* SECTION COMMON */
+  section { padding: 4rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--blue-600);
+    margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--blue-900);
+    margin-bottom: 1rem;
+  }
+  .section-sub {
+    font-size: 1rem;
+    color: var(--gray-600);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  /* HOW IT WORKS — TIMELINE */
+  #how { background: #fff; }
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .step-card {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: 16px;
+    padding: 1.75rem 1.5rem;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .step-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(24,95,165,0.12); }
+  .step-num {
+    width: 40px; height: 40px;
+    background: var(--blue-600);
+    color: #fff;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+  }
+  .step-card h3 { font-size: 1rem; font-weight: 700; color: var(--blue-900); margin-bottom: 0.5rem; }
+  .step-card p { font-size: 0.875rem; color: var(--gray-600); line-height: 1.6; }
+  .step-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+
+  /* DEMO SECTION */
+  #demo { background: #F0F4FA; }
+  .demo-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 768px) { .demo-wrapper { grid-template-columns: 1fr; } }
+
+  /* ESCROW FORM */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--blue-100);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(24,95,165,0.08);
+  }
+  .form-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--blue-900);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.4rem;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--blue-100);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--blue-900);
+    background: var(--blue-50);
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--blue-400);
+    background: #fff;
+  }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .currency-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .submit-btn {
+    width: 100%;
+    background: var(--blue-600);
+    color: #fff;
+    border: none;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+  .submit-btn:hover { background: var(--blue-800); transform: translateY(-1px); }
+  .submit-btn:active { transform: scale(0.98); }
+
+  /* STATUS TRACKER */
+  .tracker-card {
+    background: #fff;
+    border: 1px solid var(--blue-100);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(24,95,165,0.08);
+  }
+  .tracker-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--blue-900);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .escrow-id-box {
+    background: var(--blue-900);
+    color: var(--blue-200);
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .copy-btn {
+    background: var(--blue-600);
+    color: #fff;
+    border: none;
+    padding: 0.3rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 600;
+  }
+  .status-timeline { list-style: none; position: relative; }
+  .status-timeline::before {
+    content: '';
+    position: absolute;
+    left: 18px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--blue-100);
+  }
+  .status-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .status-dot {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .status-dot.done { background: var(--teal-50); border: 2px solid var(--teal-400); }
+  .status-dot.active { background: var(--blue-50); border: 2px solid var(--blue-400); animation: pulse 1.5s infinite; }
+  .status-dot.pending { background: var(--gray-50); border: 2px solid var(--gray-200); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(55,138,221,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(55,138,221,0); }
+  }
+  .status-text h4 { font-size: 0.9rem; font-weight: 700; color: var(--blue-900); }
+  .status-text p { font-size: 0.78rem; color: var(--gray-400); margin-top: 2px; }
+  .status-text.muted h4 { color: var(--gray-400); }
+
+  /* AMOUNT DISPLAY */
+  .amount-display {
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .amount-usd { font-size: 1.5rem; font-weight: 800; color: var(--blue-900); }
+  .amount-zig { font-size: 0.85rem; color: var(--gray-400); font-family: var(--mono); }
+  .rate-badge {
+    background: var(--green-50);
+    color: var(--green-600);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid #C0DD97;
+  }
+
+  /* VERIFICATION SECTION */
+  #verify { background: var(--blue-900); color: #fff; }
+  #verify .section-label { color: var(--blue-200); }
+  #verify .section-title { color: #fff; }
+  #verify .section-sub { color: var(--blue-100); }
+
+  .verify-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .verify-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px;
+    padding: 1.75rem;
+    transition: background 0.2s;
+  }
+  .verify-card:hover { background: rgba(255,255,255,0.1); }
+  .verify-icon {
+    width: 48px; height: 48px;
+    background: var(--blue-600);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .verify-card h3 { font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; }
+  .verify-card p { font-size: 0.875rem; color: var(--blue-100); line-height: 1.65; }
+  .ai-badge {
+    display: inline-block;
+    background: var(--blue-600);
+    color: var(--blue-100);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-family: var(--mono);
+    margin-top: 0.75rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* UPLOAD RECEIPT SIMULATOR */
+  .receipt-sim {
+    background: rgba(255,255,255,0.06);
+    border: 2px dashed rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 2.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    margin-top: 2rem;
+  }
+  .receipt-sim:hover { border-color: var(--blue-400); background: rgba(55,138,221,0.08); }
+  .receipt-sim .upload-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .receipt-sim h4 { color: #fff; font-weight: 700; margin-bottom: 0.4rem; }
+  .receipt-sim p { color: var(--blue-200); font-size: 0.875rem; }
+  .upload-btn-fake {
+    background: var(--blue-400);
+    color: #fff;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 1rem;
+    display: inline-block;
+    transition: background 0.15s;
+  }
+  .upload-btn-fake:hover { background: var(--blue-600); }
+
+  /* RESULT PANEL */
+  .result-panel {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: #fff;
+    display: none;
+  }
+  .result-panel.visible { display: block; }
+  .result-row { margin-bottom: 0.5rem; }
+  .result-row:last-child { margin-bottom: 0; }
+  .result-key { color: var(--blue-200); }
+  .result-ok { color: #5DCAA5; }
+  .result-warn { color: #EF9F27; }
+  .converter-footer { margin-top: 1rem; text-align: center; }
+  .refresh-btn {
+    background: var(--blue-600);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .refresh-btn:hover { background: var(--blue-800); }
+  .modal-note { color: var(--gray-600); font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .modal-desc { color: var(--gray-600); font-size: 0.875rem; }
+
+  /* AGENTS SECTION */
+  #agents { background: #fff; }
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  @media (max-width: 768px) { .agents-grid { grid-template-columns: 1fr; } }
+  .agent-card {
+    border: 1.5px solid var(--blue-100);
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .agent-card.orchestrator::before { background: var(--blue-600); }
+  .agent-card.verifier::before { background: var(--teal-400); }
+  .agent-card.settlement::before { background: var(--amber-400); }
+  .agent-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(24,95,165,0.1); }
+  .agent-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .orchestrator .agent-label { color: var(--blue-600); }
+  .verifier .agent-label { color: var(--teal-600); }
+  .settlement .agent-label { color: var(--amber-400); }
+  .agent-card h3 { font-size: 1.05rem; font-weight: 800; color: var(--blue-900); margin-bottom: 0.5rem; }
+  .agent-card p { font-size: 0.85rem; color: var(--gray-600); line-height: 1.6; margin-bottom: 1rem; }
+  .agent-task {
+    background: var(--blue-50);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--blue-800);
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .verifier .agent-task { background: var(--teal-50); color: var(--teal-800); }
+  .settlement .agent-task { background: var(--amber-50); color: var(--blue-900); }
+
+  /* WHATSAPP FLOW */
+  #whatsapp { background: #F0F4FA; }
+  .chat-mockup {
+    max-width: 400px;
+    margin: 2rem auto 0;
+    background: #ECE5DD;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .chat-header {
+    background: #075E54;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .chat-avatar {
+    width: 38px; height: 38px;
+    background: var(--blue-400);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .chat-info h4 { color: #fff; font-size: 0.9rem; font-weight: 700; }
+  .chat-info p { color: #B2DFDB; font-size: 0.75rem; }
+  .chat-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; min-height: 320px; }
+  .msg {
+    max-width: 80%;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    position: relative;
+  }
+  .msg.received { background: #fff; align-self: flex-start; border-top-left-radius: 2px; }
+  .msg.sent { background: #DCF8C6; align-self: flex-end; border-top-right-radius: 2px; }
+  .msg-time { font-size: 0.65rem; color: #999; text-align: right; margin-top: 3px; }
+  .msg.bot { background: var(--blue-50); color: var(--blue-900); border-left: 3px solid var(--blue-400); }
+  .msg strong { font-weight: 700; }
+  .chat-input-bar {
+    background: #F0F0F0;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .chat-fake-input {
+    flex: 1;
+    background: #fff;
+    border-radius: 25px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    color: #999;
+    border: none;
+  }
+  .chat-send-btn {
+    width: 38px; height: 38px;
+    background: #075E54;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+    border: none;
+  }
+  .add-msg-btn {
+    display: block;
+    margin: 1rem auto 0;
+    background: var(--blue-600);
+    color: #fff;
+    border: none;
+    padding: 0.65rem 1.5rem;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .add-msg-btn:hover { background: var(--blue-800); }
+
+  /* CURRENCY CONVERTER */
+  #currency { background: #fff; }
+  .converter-card {
+    max-width: 480px;
+    margin: 2rem auto 0;
+    background: var(--blue-50);
+    border: 1px solid var(--blue-100);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(24,95,165,0.08);
+  }
+  .conv-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+  .conv-row label { font-size: 0.8rem; font-weight: 700; color: var(--gray-600); min-width: 50px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .conv-row input {
+    flex: 1;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--blue-200);
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: var(--mono);
+    background: #fff;
+    color: var(--blue-900);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .conv-row input:focus { border-color: var(--blue-400); }
+  .conv-currency-tag {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--blue-600);
+    min-width: 40px;
+    text-align: right;
+    font-family: var(--mono);
+  }
+  .conv-divider {
+    text-align: center;
+    color: var(--blue-400);
+    font-size: 1.5rem;
+    margin: 0.5rem 0;
+  }
+  .conv-rate-info {
+    background: var(--blue-900);
+    color: var(--blue-200);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    margin-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .rate-live { color: #5DCAA5; }
+
+  /* FOOTER */
+  footer {
+    background: var(--blue-900);
+    color: var(--blue-100);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+  }
+  footer .footer-logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+  footer p { font-size: 0.875rem; color: var(--blue-200); margin-bottom: 1.5rem; }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  .footer-links a { color: var(--blue-200); text-decoration: none; font-size: 0.875rem; transition: color 0.15s; }
+  .footer-links a:hover { color: #fff; }
+  footer hr { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin-bottom: 1.5rem; }
+  footer small { color: var(--blue-200); font-size: 0.78rem; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4,44,83,0.7);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2rem;
+    max-width: 440px;
+    width: 90%;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.25);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-box h2 { font-size: 1.25rem; font-weight: 800; color: var(--blue-900); margin-bottom: 1rem; }
+  .success-icon { font-size: 3rem; text-align: center; margin-bottom: 1rem; }
+  .escrow-created-id {
+    background: var(--blue-900);
+    color: var(--blue-200);
+    font-family: var(--mono);
+    padding: 0.75rem;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 0.9rem;
+    margin: 1rem 0;
+  }
+  .modal-close {
+    width: 100%;
+    background: var(--blue-600);
+    color: #fff;
+    border: none;
+    padding: 0.8rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    margin-top: 1rem;
+  }
+  .modal-close:hover { background: var(--blue-800); }
+
+  /* NOTIFICATION TOAST */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--blue-900);
+    color: #fff;
+    padding: 0.85rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    animation: slideIn 0.3s ease;
+  }
+  .toast.show { display: flex; }
+  @keyframes slideIn {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* SMOOTH SCROLL */
+  html { scroll-behavior: smooth; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    section { padding: 3rem 1rem; }
+    .stats-bar { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    Vimba AI
+  </div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Create Escrow</a></li>
+    <li><a href="#verify">Verification</a></li>
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#whatsapp">WhatsApp</a></li>
+    <li><a href="#currency">ZiG Rate</a></li>
+    <li><a href="#demo" class="nav-cta">Start Deal</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-badge">🏆 Built for Zimbabwe · AI-Powered Escrow</div>
+  <h1>Trade With <span>Trust.</span><br>Settle With Confidence.</h1>
+  <p>Vimba AI is a multi-agent escrow system that verifies EcoCash & Zipit receipts, detects fraud using Gemini 3.1, and protects both parties in every deal — right from WhatsApp.</p>
+  <div class="hero-actions">
+    <a href="#demo" class="btn-primary">🔒 Create Escrow Deal</a>
+    <a href="#how" class="btn-secondary">See How It Works</a>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">AI Verified Receipts</div></div>
+  <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">AI Agents Working</div></div>
+  <div class="stat-item"><div class="stat-num">ZiG + USD</div><div class="stat-label">Dual Currency Support</div></div>
+  <div class="stat-item"><div class="stat-num">&lt;30s</div><div class="stat-label">Verification Speed</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-label">The Process</div>
+    <div class="section-title">How Vimba AI Protects You</div>
+    <div class="section-sub">From initiation to fund release — every step is automated, verified, and secure. No more fake SMS screenshots or payment fraud.</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">🤝</div>
+        <h3>Initiate Deal</h3>
+        <p>Buyer and seller agree on price. Vimba AI generates a unique Escrow ID and holds funds securely before delivery.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">📷</div>
+        <h3>Upload Receipt</h3>
+        <p>Buyer sends payment and uploads the EcoCash or Zipit screenshot. Gemini 3.1 reads and validates the transaction.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">🔍</div>
+        <h3>AI Verification</h3>
+        <p>Our fraud-detection agent checks for fake SMS templates, inconsistent fonts, and unmatched transaction IDs.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon">📦</div>
+        <h3>Seller Delivers</h3>
+        <p>Once verified, the seller is notified: "Funds secured. You can now deliver." Goods are delivered safely.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div class="step-icon">✅</div>
+        <h3>Funds Released</h3>
+        <p>Buyer confirms receipt. Vimba AI releases funds to the seller. If no delivery — funds are returned automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO: CREATE ESCROW -->
+<section id="demo">
+  <div class="container">
+    <div class="section-label">Live Demo</div>
+    <div class="section-title">Create an Escrow Deal</div>
+    <div class="section-sub">Try the escrow flow. Fill in your deal details and see Vimba AI generate a secure transaction.</div>
+    <div class="demo-wrapper">
+      <!-- Form -->
+      <div class="form-card">
+        <h3>🔒 New Escrow Deal</h3>
+        <div class="form-group">
+          <label for="buyerName">Your Name (Buyer)</label>
+          <input type="text" id="buyerName" placeholder="e.g. Tatenda Moyo" />
+        </div>
+        <div class="form-group">
+          <label for="sellerName">Seller Name / Handle</label>
+          <input type="text" id="sellerName" placeholder="e.g. @solar_panel_zw" />
+        </div>
+        <div class="form-group">
+          <label for="itemDesc">Item / Service Description</label>
+          <textarea id="itemDesc" placeholder="e.g. 150W Solar Panel, barely used..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Amount</label>
+          <div class="currency-row">
+            <label for="amountUSD">USD</label>
+            <input type="number" id="amountUSD" placeholder="50.00" min="0" step="0.01" oninput="convertCurrency('usd')" />
+            <label for="amountZIG">ZiG</label>
+            <input type="number" id="amountZIG" placeholder="ZiG equiv." min="0" step="1" oninput="convertCurrency('zig')" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Payment Method</label>
+          <select id="payMethod">
+            <option value="ecocash">EcoCash</option>
+            <option value="zipit">Zipit</option>
+            <option value="innbucks">InnBucks</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number (WhatsApp)</label>
+          <input type="tel" id="phone" placeholder="+263 7X XXX XXXX" />
+        </div>
+        <button class="submit-btn" onclick="createEscrow()">🛡️ Create Escrow Deal</button>
+      </div>
+
+      <!-- Tracker -->
+      <div class="tracker-card">
+        <h3>📊 Transaction Status</h3>
+        <div class="escrow-id-box">
+          <span id="escrowIdDisplay">VB-2025-XXXXXX</span>
+          <button class="copy-btn" onclick="copyEscrowId()">Copy</button>
+        </div>
+        <ul class="status-timeline" id="statusTimeline">
+          <li class="status-item">
+            <div class="status-dot active">📋</div>
+            <div class="status-text">
+              <h4>Escrow Created</h4>
+              <p>Awaiting deal details...</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">💳</div>
+            <div class="status-text muted">
+              <h4>Payment Received</h4>
+              <p>Waiting for buyer to pay...</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">🔍</div>
+            <div class="status-text muted">
+              <h4>AI Verification</h4>
+              <p>Gemini 3.1 will verify receipt</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">📦</div>
+            <div class="status-text muted">
+              <h4>Delivery Confirmed</h4>
+              <p>Seller notified to deliver</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">✅</div>
+            <div class="status-text muted">
+              <h4>Funds Released</h4>
+              <p>Deal complete</p>
+            </div>
+          </li>
+        </ul>
+        <div class="amount-display">
+          <div>
+            <div class="amount-usd" id="trackerUSD">$0.00 USD</div>
+            <div class="amount-zig" id="trackerZIG">≈ ZiG 0</div>
+          </div>
+          <div class="rate-badge" id="rateDisplay">Rate: 28.4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERIFICATION ENGINE -->
+<section id="verify">
+  <div class="container">
+    <div class="section-label">Powered by Gemini 3.1</div>
+    <div class="section-title">Multimodal Verification Engine</div>
+    <div class="section-sub">Three specialized tasks run simultaneously on every submitted receipt — making fraud nearly impossible.</div>
+    <div class="verify-grid">
+      <div class="verify-card">
+        <div class="verify-icon">📄</div>
+        <h3>Receipt Parsing</h3>
+        <p>Gemini 3.1 reads the uploaded screenshot and extracts Transaction ID, Amount, Timestamp, and Sender details — even from blurry photos.</p>
+        <div class="ai-badge">GEMINI 3.1 VISION</div>
+      </div>
+      <div class="verify-card">
+        <div class="verify-icon">🚨</div>
+        <h3>Fraud Detection</h3>
+        <p>Compares visual layout, font consistency, and metadata against a library of known fake SMS generator templates used in Zimbabwe.</p>
+        <div class="ai-badge">PATTERN MATCHING</div>
+      </div>
+      <div class="verify-card">
+        <div class="verify-icon">🆔</div>
+        <h3>Identity Check</h3>
+        <p>For high-value deals, users submit a video selfie. Vision AI confirms a live human is present and matches the face to a provided ID document.</p>
+        <div class="ai-badge">VISION AI + GEMINI</div>
+      </div>
+    </div>
+
+    <!-- Upload Simulator -->
+    <div class="receipt-sim" onclick="simulateUpload()">
+      <div class="upload-icon">📱</div>
+      <h4>Upload EcoCash / Zipit Screenshot</h4>
+      <p>Tap to simulate an AI receipt verification — see what Gemini 3.1 extracts</p>
+      <div class="upload-btn-fake">Simulate AI Verification →</div>
+    </div>
+    <div class="result-panel" id="verifyResult">
+      <div class="result-row"><span class="result-key">status:</span> <span class="result-ok">"VERIFIED ✓"</span></div>
+      <div class="result-row"><span class="result-key">transaction_id:</span> "ECO-2025-7841932"</div>
+      <div class="result-row"><span class="result-key">amount:</span> "USD 50.00"</div>
+      <div class="result-row"><span class="result-key">timestamp:</span> "2025-07-14 11:42:07"</div>
+      <div class="result-row"><span class="result-key">fraud_check:</span> <span class="result-ok">"PASSED — No fake template detected"</span></div>
+      <div><span class="result-key">font_consistency:</span> <span class="result-ok">"98.7% match to genuine EcoCash"</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI-AGENT ARCHITECTURE -->
+<section id="agents">
+  <div class="container">
+    <div class="section-label">Google ADK Architecture</div>
+    <div class="section-title">Three AI Agents, One Goal</div>
+    <div class="section-sub">Vimba AI is built as a Multi-Agent System using the Google Agent Development Kit. Each agent has a specialized role.</div>
+    <div class="agents-grid">
+      <div class="agent-card orchestrator">
+        <div class="agent-label">🧠 Orchestrator</div>
+        <h3>Workflow Agent</h3>
+        <p>The brain managing transaction state from Pending through to Released. Coordinates all other agents and handles WhatsApp messaging.</p>
+        <div class="agent-task">📋 Manage escrow state machine</div>
+        <div class="agent-task">🔔 Notify buyer & seller</div>
+        <div class="agent-task">⏱️ Handle timeouts & disputes</div>
+      </div>
+      <div class="agent-card verifier">
+        <div class="agent-label">🔍 Verifier</div>
+        <h3>Verification Agent</h3>
+        <p>Uses Gemini 3.1 multimodal to process receipt images. Handles three specialized sub-tasks simultaneously.</p>
+        <div class="agent-task">📄 Receipt parsing (OCR)</div>
+        <div class="agent-task">🚨 Fraud template detection</div>
+        <div class="agent-task">🆔 Video selfie identity check</div>
+      </div>
+      <div class="agent-card settlement">
+        <div class="agent-label">💳 Settlement</div>
+        <h3>Settlement Agent</h3>
+        <p>External API specialist that connects to EcoCash and ZimSwitch to confirm funds have landed in the escrow holding account.</p>
+        <div class="agent-task">🏦 EcoCash API verification</div>
+        <div class="agent-task">💱 ZiG ↔ USD conversion</div>
+        <div class="agent-task">📤 Fund release trigger</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHATSAPP FLOW -->
+<section id="whatsapp">
+  <div class="container">
+    <div class="section-label">The Interface</div>
+    <div class="section-title">Built for WhatsApp-First Zimbabwe</div>
+    <div class="section-sub">No app download needed. Everything happens over WhatsApp — because that's where Harare does business.</div>
+    <div class="chat-mockup">
+      <div class="chat-header">
+        <div class="chat-avatar">🛡️</div>
+        <div class="chat-info">
+          <h4>Vimba AI</h4>
+          <p>🟢 Online · Escrow Agent</p>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg sent">Escrow $50 for Solar Panel from @solar_panel_zw<div class="msg-time">10:41</div></div>
+        <div class="msg bot">🛡️ <strong>Deal Initiated!</strong><br>Escrow ID: <strong>VB-2025-001234</strong><br>Amount: $50.00 (≈ ZiG 1,420)<br><br>Please pay to Vimba Holding Account and upload your EcoCash screenshot.<div class="msg-time">10:41</div></div>
+        <div class="msg sent">*uploads receipt screenshot*<div class="msg-time">10:43</div></div>
+        <div class="msg bot">✅ <strong>Payment Verified by Gemini AI</strong><br>TXN: ECO-7841932<br>Amount: $50.00 — CONFIRMED<br>Fraud Check: PASSED<br><br>Notifying seller now...<div class="msg-time">10:43</div></div>
+        <div class="msg received">📦 Seller notified: "Funds secured. Please deliver the Solar Panel."<div class="msg-time">10:44</div></div>
+      </div>
+      <div class="chat-input-bar">
+        <div class="chat-fake-input">Type a message...</div>
+        <button class="chat-send-btn" onclick="addChatMsg()">➤</button>
+      </div>
+    </div>
+    <button class="add-msg-btn" onclick="addChatMsg()">▶ Continue Chat Simulation</button>
+  </div>
+</section>
+
+<!-- CURRENCY CONVERTER -->
+<section id="currency">
+  <div class="container">
+    <div class="section-label">Dual Currency Logic</div>
+    <div class="section-title">ZiG ↔ USD Live Converter</div>
+    <div class="section-sub">Vimba AI calculates ZiG to USD conversions in real-time so both parties always know the exact value of the deal.</div>
+    <div class="converter-card">
+      <div class="conv-row">
+        <label for="convUSD">USD</label>
+        <input type="number" id="convUSD" value="50" min="0" step="0.01" oninput="updateConverter('usd')" />
+        <div class="conv-currency-tag">$</div>
+      </div>
+      <div class="conv-divider">⇅</div>
+      <div class="conv-row">
+        <label for="convZIG">ZiG</label>
+        <input type="number" id="convZIG" value="1420" min="0" step="1" oninput="updateConverter('zig')" />
+        <div class="conv-currency-tag">ZiG</div>
+      </div>
+      <div class="conv-rate-info">
+        <span>Exchange Rate (Simulated)</span>
+        <span class="rate-live">1 USD = 28.4 ZiG ↻</span>
+      </div>
+      <div class="converter-footer">
+        <button type="button" class="refresh-btn" onclick="refreshRate()">↻ Refresh Rate (Simulated)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🛡️ Vimba AI</div>
+  <p>Securing Zimbabwe's digital marketplace — one deal at a time.</p>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#how">How It Works</a>
+    <a href="#demo">Create Escrow</a>
+    <a href="#verify">Verification</a>
+    <a href="#agents">AI Agents</a>
+    <a href="#whatsapp">WhatsApp</a>
+    <a href="#currency">ZiG Rate</a>
+  </div>
+  <hr>
+  <small>Built with Google ADK · Gemini 3.1 Multimodal · React + Python Backend · Twilio WhatsApp API<br>Hackathon Prototype — Vimba AI © 2025</small>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="escrowModal">
+  <div class="modal-box">
+    <div class="success-icon">🎉</div>
+    <h2>Escrow Deal Created!</h2>
+    <p class="modal-note">Your secure transaction ID is:</p>
+    <div class="escrow-created-id" id="modalEscrowId">VB-2025-XXXXXX</div>
+    <p class="modal-desc">Both parties will receive a WhatsApp notification. The seller will be alerted once payment is verified by Gemini AI.</p>
+    <button class="modal-close" onclick="closeModal()">✓ Got It — Track My Deal</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script>
+  const ZIG_RATE = 28.4;
+  let currentEscrowId = 'VB-2025-XXXXXX';
+
+  function genEscrowId() {
+    return 'VB-2025-' + Math.floor(Math.random() * 900000 + 100000);
+  }
+
+  function createEscrow() {
+    const buyer = document.getElementById('buyerName').value.trim();
+    const seller = document.getElementById('sellerName').value.trim();
+    const usd = parseFloat(document.getElementById('amountUSD').value) || 0;
+
+    if (!buyer || !seller || usd <= 0) {
+      showToast('⚠️ Please fill in all fields first!');
+      return;
+    }
+
+    currentEscrowId = genEscrowId();
+    document.getElementById('escrowIdDisplay').textContent = currentEscrowId;
+    document.getElementById('modalEscrowId').textContent = currentEscrowId;
+
+    const zig = Math.round(usd * ZIG_RATE);
+    document.getElementById('trackerUSD').textContent = '$' + usd.toFixed(2) + ' USD';
+    document.getElementById('trackerZIG').textContent = '≈ ZiG ' + zig.toLocaleString();
+
+    document.getElementById('escrowModal').classList.add('open');
+    animateStatus();
+  }
+
+  function animateStatus() {
+    const dots = document.querySelectorAll('.status-dot');
+    const texts = document.querySelectorAll('.status-text');
+    let i = 0;
+    dots.forEach(d => { d.className = 'status-dot pending'; });
+    texts.forEach(t => t.classList.add('muted'));
+
+    function nextStep() {
+      if (i > 0) {
+        dots[i-1].className = 'status-dot done';
+        dots[i-1].textContent = '✓';
+        texts[i-1].classList.remove('muted');
+      }
+      if (i < dots.length) {
+        dots[i].className = 'status-dot active';
+        i++;
+        setTimeout(nextStep, 800);
+      }
+    }
+    nextStep();
+  }
+
+  function closeModal() {
+    document.getElementById('escrowModal').classList.remove('open');
+  }
+
+  function copyEscrowId() {
+    navigator.clipboard.writeText(currentEscrowId).catch(() => {});
+    showToast('✅ Escrow ID copied!');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function convertCurrency(from) {
+    if (from === 'usd') {
+      const usd = parseFloat(document.getElementById('amountUSD').value) || 0;
+      document.getElementById('amountZIG').value = Math.round(usd * ZIG_RATE);
+    } else {
+      const zig = parseFloat(document.getElementById('amountZIG').value) || 0;
+      document.getElementById('amountUSD').value = (zig / ZIG_RATE).toFixed(2);
+    }
+  }
+
+  function updateConverter(from) {
+    if (from === 'usd') {
+      const v = parseFloat(document.getElementById('convUSD').value) || 0;
+      document.getElementById('convZIG').value = Math.round(v * ZIG_RATE);
+    } else {
+      const v = parseFloat(document.getElementById('convZIG').value) || 0;
+      document.getElementById('convUSD').value = (v / ZIG_RATE).toFixed(2);
+    }
+  }
+
+  function refreshRate() {
+    showToast('↻ Rate refreshed: 1 USD = 28.4 ZiG');
+  }
+
+  function simulateUpload() {
+    const panel = document.getElementById('verifyResult');
+    panel.style.display = 'none';
+    panel.classList.remove('visible');
+    showToast('🔍 Gemini 3.1 analyzing receipt...');
+    setTimeout(() => {
+      panel.classList.add('visible');
+      panel.style.display = 'block';
+    }, 1800);
+  }
+
+  const chatMessages = [
+    { type: 'sent', text: 'Did the seller get notified?' },
+    { type: 'bot', text: '📲 Yes! @solar_panel_zw has been notified. Awaiting delivery confirmation. You have 48 hours to confirm receipt.' },
+    { type: 'sent', text: 'Item delivered and looks great!' },
+    { type: 'bot', text: '🎉 <strong>Deal Complete!</strong><br>$50.00 released to @solar_panel_zw<br>TXN: ECO-7841932<br><br>Thank you for using Vimba AI. Rate your experience below.' },
+  ];
+  let chatIdx = 0;
+
+  function addChatMsg() {
+    if (chatIdx >= chatMessages.length) {
+      showToast('✅ Chat simulation complete!');
+      return;
+    }
+    const m = chatMessages[chatIdx++];
+    const body = document.getElementById('chatBody');
+    const div = document.createElement('div');
+    div.className = 'msg ' + m.type;
+    div.innerHTML = m.text + '<div class="msg-time">' + getTime() + '</div>';
+    body.appendChild(div);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function getTime() {
+    const d = new Date();
+    return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  // Active nav on scroll
+  const sections = document.querySelectorAll('section[id], div.stats-bar');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    document.querySelectorAll('section[id]').forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) cur = s.id;
+    });
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + cur) a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

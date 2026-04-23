@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vimba AI — Escrow Agent</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="logo-icon">🛡️</div>
+    Vimba AI
+  </div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Create Escrow</a></li>
+    <li><a href="#verify">Verification</a></li>
+    <li><a href="#agents">Agents</a></li>
+    <li><a href="#whatsapp">WhatsApp</a></li>
+    <li><a href="#currency">ZiG Rate</a></li>
+    <li><a href="#demo" class="nav-cta">Start Deal</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-badge">🏆 Built for Zimbabwe · AI-Powered Escrow</div>
+    <h1>Vimba AI — Secure Escrow for WhatsApp Deals</h1>
+    <p>Protect your EcoCash and Zipit deals with AI verification, fraud detection, and trusted escrow management for Zimbabwe's most active marketplace.</p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-primary">🔒 Create Escrow Deal</a>
+      <a href="#how" class="btn-secondary">See How It Works</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">AI Verified Receipts</div></div>
+  <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">AI Agents Working</div></div>
+  <div class="stat-item"><div class="stat-num">ZiG + USD</div><div class="stat-label">Dual Currency Support</div></div>
+  <div class="stat-item"><div class="stat-num">&lt;30s</div><div class="stat-label">Verification Speed</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-label">The Process</div>
+    <div class="section-title">How Vimba AI Protects You</div>
+    <div class="section-sub">From initiation to fund release — every step is automated, verified, and secure. No more fake SMS screenshots or payment fraud.</div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">🤝</div>
+        <h3>Initiate Deal</h3>
+        <p>Buyer and seller agree on price. Vimba AI generates a unique Escrow ID and holds funds securely before delivery.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">📷</div>
+        <h3>Upload Receipt</h3>
+        <p>Buyer sends payment and uploads the EcoCash or Zipit screenshot. Gemini 3.1 reads and validates the transaction.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">🔍</div>
+        <h3>AI Verification</h3>
+        <p>Our fraud-detection agent checks for fake SMS templates, inconsistent fonts, and unmatched transaction IDs.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-icon">📦</div>
+        <h3>Seller Delivers</h3>
+        <p>Once verified, the seller is notified: "Funds secured. You can now deliver." Goods are delivered safely.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">5</div>
+        <div class="step-icon">✅</div>
+        <h3>Funds Released</h3>
+        <p>Buyer confirms receipt. Vimba AI releases funds to the seller. If no delivery — funds are returned automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO: CREATE ESCROW -->
+<section id="demo">
+  <div class="container">
+    <div class="section-label">Live Demo</div>
+    <div class="section-title">Create an Escrow Deal</div>
+    <div class="section-sub">Try the escrow flow. Fill in your deal details and see Vimba AI generate a secure transaction.</div>
+    <div class="demo-wrapper">
+      <!-- Form -->
+      <div class="form-card">
+        <h3>🔒 New Escrow Deal</h3>
+        <div class="form-group">
+          <label for="buyerName">Your Name (Buyer)</label>
+          <input type="text" id="buyerName" placeholder="e.g. Tatenda Moyo" />
+        </div>
+        <div class="form-group">
+          <label for="sellerName">Seller Name / Handle</label>
+          <input type="text" id="sellerName" placeholder="e.g. @solar_panel_zw" />
+        </div>
+        <div class="form-group">
+          <label for="itemDesc">Item / Service Description</label>
+          <textarea id="itemDesc" placeholder="e.g. 150W Solar Panel, barely used..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Amount</label>
+          <div class="currency-row">
+            <div class="inline-field">
+              <label for="amountUSD">USD</label>
+              <input type="number" id="amountUSD" placeholder="50.00" min="0" step="0.01" oninput="convertCurrency('usd')" />
+            </div>
+            <div class="inline-field">
+              <label for="amountZIG">ZiG</label>
+              <input type="number" id="amountZIG" placeholder="ZiG equiv." min="0" step="1" oninput="convertCurrency('zig')" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Payment Method</label>
+          <select id="payMethod">
+            <option value="ecocash">EcoCash</option>
+            <option value="zipit">Zipit</option>
+            <option value="innbucks">InnBucks</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number (WhatsApp)</label>
+          <input type="tel" id="phone" placeholder="+263 7X XXX XXXX" />
+        </div>
+        <button type="button" class="submit-btn" onclick="createEscrow()">🛡️ Create Escrow Deal</button>
+      </div>
+
+      <!-- Tracker -->
+      <div class="tracker-card">
+        <h3>📊 Transaction Status</h3>
+        <div class="escrow-id-box">
+          <span id="escrowIdDisplay">VB-2025-XXXXXX</span>
+          <button class="copy-btn" type="button" onclick="copyEscrowId()">Copy</button>
+        </div>
+        <ul class="status-timeline" id="statusTimeline">
+          <li class="status-item">
+            <div class="status-dot active">📋</div>
+            <div class="status-text">
+              <h4>Escrow Created</h4>
+              <p>Awaiting deal details...</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">💳</div>
+            <div class="status-text muted">
+              <h4>Payment Received</h4>
+              <p>Waiting for buyer to pay...</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">🔍</div>
+            <div class="status-text muted">
+              <h4>AI Verification</h4>
+              <p>Gemini 3.1 will verify receipt</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">📦</div>
+            <div class="status-text muted">
+              <h4>Delivery Confirmed</h4>
+              <p>Seller notified to deliver</p>
+            </div>
+          </li>
+          <li class="status-item">
+            <div class="status-dot pending">✅</div>
+            <div class="status-text muted">
+              <h4>Funds Released</h4>
+              <p>Deal complete</p>
+            </div>
+          </li>
+        </ul>
+        <div class="amount-display">
+          <div>
+            <div class="amount-usd" id="trackerUSD">$0.00 USD</div>
+            <div class="amount-zig" id="trackerZIG">≈ ZiG 0</div>
+          </div>
+          <div class="rate-badge" id="rateDisplay">Rate: 28.4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERIFICATION ENGINE -->
+<section id="verify">
+  <div class="container">
+    <div class="section-label">Powered by Gemini 3.1</div>
+    <div class="section-title">Multimodal Verification Engine</div>
+    <div class="section-sub">Three specialized tasks run simultaneously on every submitted receipt — making fraud nearly impossible.</div>
+    <div class="verify-grid">
+      <div class="verify-card">
+        <div class="verify-icon">📄</div>
+        <h3>Receipt Parsing</h3>
+        <p>Gemini 3.1 reads the uploaded screenshot and extracts Transaction ID, Amount, Timestamp, and Sender details — even from blurry photos.</p>
+        <div class="ai-badge">GEMINI 3.1 VISION</div>
+      </div>
+      <div class="verify-card">
+        <div class="verify-icon">🚨</div>
+        <h3>Fraud Detection</h3>
+        <p>Compares visual layout, font consistency, and metadata against a library of known fake SMS generator templates used in Zimbabwe.</p>
+        <div class="ai-badge">PATTERN MATCHING</div>
+      </div>
+      <div class="verify-card">
+        <div class="verify-icon">🆔</div>
+        <h3>Identity Check</h3>
+        <p>For high-value deals, users submit a video selfie. Vision AI confirms a live human is present and matches the face to a provided ID document.</p>
+        <div class="ai-badge">VISION AI + GEMINI</div>
+      </div>
+    </div>
+
+    <!-- Upload Simulator -->
+    <div class="receipt-sim" onclick="simulateUpload()">
+      <div class="upload-icon">📱</div>
+      <h4>Upload EcoCash / Zipit Screenshot</h4>
+      <p>Tap to simulate an AI receipt verification — see what Gemini 3.1 extracts</p>
+      <div class="upload-btn-fake">Simulate AI Verification →</div>
+    </div>
+    <div class="result-panel" id="verifyResult">
+      <div class="result-row"><span class="result-key">status:</span> <span class="result-ok">"VERIFIED ✓"</span></div>
+      <div class="result-row"><span class="result-key">transaction_id:</span> "ECO-2025-7841932"</div>
+      <div class="result-row"><span class="result-key">amount:</span> "USD 50.00"</div>
+      <div class="result-row"><span class="result-key">timestamp:</span> "2025-07-14 11:42:07"</div>
+      <div class="result-row"><span class="result-key">fraud_check:</span> <span class="result-ok">"PASSED — No fake template detected"</span></div>
+      <div><span class="result-key">font_consistency:</span> <span class="result-ok">"98.7% match to genuine EcoCash"</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MULTI-AGENT ARCHITECTURE -->
+<section id="agents">
+  <div class="container">
+    <div class="section-label">Google ADK Architecture</div>
+    <div class="section-title">Three AI Agents, One Goal</div>
+    <div class="section-sub">Vimba AI is built as a Multi-Agent System using the Google Agent Development Kit. Each agent has a specialized role.</div>
+    <div class="agents-grid">
+      <div class="agent-card orchestrator">
+        <div class="agent-label">🧠 Orchestrator</div>
+        <h3>Workflow Agent</h3>
+        <p>The brain managing transaction state from Pending through to Released. Coordinates all other agents and handles WhatsApp messaging.</p>
+        <div class="agent-task">📋 Manage escrow state machine</div>
+        <div class="agent-task">🔔 Notify buyer & seller</div>
+        <div class="agent-task">⏱️ Handle timeouts & disputes</div>
+      </div>
+      <div class="agent-card verifier">
+        <div class="agent-label">🔍 Verifier</div>
+        <h3>Verification Agent</h3>
+        <p>Uses Gemini 3.1 multimodal to process receipt images. Handles three specialized sub-tasks simultaneously.</p>
+        <div class="agent-task">📄 Receipt parsing (OCR)</div>
+        <div class="agent-task">🚨 Fraud template detection</div>
+        <div class="agent-task">🆔 Video selfie identity check</div>
+      </div>
+      <div class="agent-card settlement">
+        <div class="agent-label">💳 Settlement</div>
+        <h3>Settlement Agent</h3>
+        <p>External API specialist that connects to EcoCash and ZimSwitch to confirm funds have landed in the escrow holding account.</p>
+        <div class="agent-task">🏦 EcoCash API verification</div>
+        <div class="agent-task">💱 ZiG ↔ USD conversion</div>
+        <div class="agent-task">📤 Fund release trigger</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHATSAPP FLOW -->
+<section id="whatsapp">
+  <div class="container">
+    <div class="section-label">The Interface</div>
+    <div class="section-title">Built for WhatsApp-First Zimbabwe</div>
+    <div class="section-sub">No app download needed. Everything happens over WhatsApp — because that's where Harare does business.</div>
+    <div class="chat-mockup">
+      <div class="chat-header">
+        <div class="chat-avatar">🛡️</div>
+        <div class="chat-info">
+          <h4>Vimba AI</h4>
+          <p>🟢 Online · Escrow Agent</p>
+        </div>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="msg sent">Escrow $50 for Solar Panel from @solar_panel_zw<div class="msg-time">10:41</div></div>
+        <div class="msg bot">🛡️ <strong>Deal Initiated!</strong><br>Escrow ID: <strong>VB-2025-001234</strong><br>Amount: $50.00 (≈ ZiG 1,420)<br><br>Please pay to Vimba Holding Account and upload your EcoCash screenshot.<div class="msg-time">10:41</div></div>
+        <div class="msg sent">*uploads receipt screenshot*<div class="msg-time">10:43</div></div>
+        <div class="msg bot">✅ <strong>Payment Verified by Gemini AI</strong><br>TXN: ECO-7841932<br>Amount: $50.00 — CONFIRMED<br>Fraud Check: PASSED<br><br>Notifying seller now...<div class="msg-time">10:43</div></div>
+        <div class="msg received">📦 Seller notified: "Funds secured. Please deliver the Solar Panel."<div class="msg-time">10:44</div></div>
+      </div>
+      <div class="chat-input-bar">
+        <div class="chat-fake-input">Type a message...</div>
+        <button class="chat-send-btn" type="button" onclick="addChatMsg()">➤</button>
+      </div>
+    </div>
+    <button class="add-msg-btn" type="button" onclick="addChatMsg()">▶ Continue Chat Simulation</button>
+  </div>
+</section>
+
+<!-- CURRENCY CONVERTER -->
+<section id="currency">
+  <div class="container">
+    <div class="section-label">Dual Currency Logic</div>
+    <div class="section-title">ZiG ↔ USD Live Converter</div>
+    <div class="section-sub">Vimba AI calculates ZiG to USD conversions in real-time so both parties always know the exact value of the deal.</div>
+    <div class="converter-card">
+      <div class="conv-row">
+        <label for="convUSD">USD</label>
+        <input type="number" id="convUSD" value="50" min="0" step="0.01" oninput="updateConverter('usd')" />
+        <div class="conv-currency-tag">$</div>
+      </div>
+      <div class="conv-divider">⇅</div>
+      <div class="conv-row">
+        <label for="convZIG">ZiG</label>
+        <input type="number" id="convZIG" value="1420" min="0" step="1" oninput="updateConverter('zig')" />
+        <div class="conv-currency-tag">ZiG</div>
+      </div>
+      <div class="conv-rate-info">
+        <span>Exchange Rate (Simulated)</span>
+        <span class="rate-live">1 USD = 28.4 ZiG ↻</span>
+      </div>
+      <div class="converter-footer">
+        <button type="button" class="refresh-btn" onclick="refreshRate()">↻ Refresh Rate (Simulated)</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🛡️ Vimba AI</div>
+  <p>Securing Zimbabwe's digital marketplace — one deal at a time.</p>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#how">How It Works</a>
+    <a href="#demo">Create Escrow</a>
+    <a href="#verify">Verification</a>
+    <a href="#agents">AI Agents</a>
+    <a href="#whatsapp">WhatsApp</a>
+    <a href="#currency">ZiG Rate</a>
+  </div>
+  <hr>
+  <small>Built with Google ADK · Gemini 3.1 Multimodal · React + Python Backend · Twilio WhatsApp API<br>Hackathon Prototype — Vimba AI © 2025</small>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="escrowModal">
+  <div class="modal-box">
+    <div class="success-icon">🎉</div>
+    <h2>Escrow Deal Created!</h2>
+    <p class="modal-note">Your secure transaction ID is:</p>
+    <div class="escrow-created-id" id="modalEscrowId">VB-2025-XXXXXX</div>
+    <p class="modal-desc">Both parties will receive a WhatsApp notification. The seller will be alerted once payment is verified by Gemini AI.</p>
+    <button class="modal-close" type="button" onclick="closeModal()">✓ Got It — Track My Deal</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied to clipboard!</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
